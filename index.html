@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVault — Oyun Koleksiyonum</title>
+<style>
+/* ═══════════════════════════════════════════
+   CSS CUSTOM PROPERTIES — TEMA SİSTEMİ
+   ═══════════════════════════════════════════ */
+:root {
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow: 0 8px 32px rgba(0,0,0,0.12);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.2);
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --medal-kirik: #6b7280;
+  --medal-bronz: #cd7f32;
+  --medal-gumus: #c0c0c0;
+  --medal-altin: #ffd700;
+  --medal-zumrut: #50c878;
+  --medal-elmas: #00d4ff;
+
+  --status-oynuyor: #8b5cf6;
+  --status-tamamlandi: #10b981;
+  --status-backlog: #f59e0b;
+  --status-birakildi: #ef4444;
+  --status-beklemede: #6366f1;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f0f1a;
+  --bg-secondary: #1a1a2e;
+  --bg-card: rgba(30, 30, 50, 0.8);
+  --bg-card-hover: rgba(40, 40, 65, 0.9);
+  --bg-glass: rgba(255,255,255,0.04);
+  --bg-input: rgba(255,255,255,0.06);
+  --bg-modal: rgba(20, 20, 35, 0.97);
+  --border: rgba(255,255,255,0.08);
+  --border-focus: rgba(99, 102, 241, 0.5);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --danger: #ef4444;
+  --danger-hover: #f87171;
+  --gradient-bg: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+  --nav-bg: rgba(15, 15, 26, 0.9);
+  --scrollbar-thumb: rgba(255,255,255,0.1);
+  --scrollbar-hover: rgba(255,255,255,0.2);
+}
+
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #f1f5f9;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.95);
+  --bg-glass: rgba(0,0,0,0.02);
+  --bg-input: rgba(0,0,0,0.04);
+  --bg-modal: rgba(255, 255, 255, 0.97);
+  --border: rgba(0,0,0,0.08);
+  --border-focus: rgba(99, 102, 241, 0.5);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --gradient-bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+  --nav-bg: rgba(248, 250, 252, 0.9);
+  --scrollbar-thumb: rgba(0,0,0,0.1);
+  --scrollbar-hover: rgba(0,0,0,0.2);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--gradient-bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+a { color: var(--accent); text-decoration: none; }
+button { cursor: pointer; font-family: var(--font); }
+input, textarea, select { font-family: var(--font); }
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.nav-brand span { font-size: 1.5rem; }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-glass);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.nav-tab {
+  padding: 8px 20px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius-xs);
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-tab:hover { color: var(--text-primary); background: var(--bg-glass); }
+.nav-tab.active {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+
+.btn-icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+  border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  transition: all var(--transition);
+}
+.btn-icon:hover {
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+  border-color: var(--border-focus);
+}
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+   ═══════════════════════════════════════════ */
+.main { padding: 88px 24px 40px; max-width: 1400px; margin: 0 auto; }
+
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════ */
+.dashboard-header { margin-bottom: 32px; }
+.dashboard-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+.dashboard-header p { color: var(--text-secondary); font-size: 1rem; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: all var(--transition);
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow);
+}
+.stat-icon { font-size: 2rem; margin-bottom: 12px; }
+.stat-value { font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+.stat-label { color: var(--text-secondary); font-size: 0.85rem; }
+
+.dashboard-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.dashboard-section {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.dashboard-section h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Medal bars */
+.medal-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.medal-bar-label { width: 70px; font-size: 0.85rem; color: var(--text-secondary); text-align: right; }
+.medal-bar-track { flex: 1; height: 28px; background: var(--bg-glass); border-radius: 14px; overflow: hidden; }
+.medal-bar-fill {
+  height: 100%;
+  border-radius: 14px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: white;
+}
+.medal-bar-fill.kirik { background: linear-gradient(90deg, #6b7280, #9ca3af); }
+.medal-bar-fill.bronz { background: linear-gradient(90deg, #92400e, #cd7f32); }
+.medal-bar-fill.gumus { background: linear-gradient(90deg, #9ca3af, #e5e7eb); color: #374151; }
+.medal-bar-fill.altin { background: linear-gradient(90deg, #b45309, #fbbf24); color: #374151; }
+.medal-bar-fill.zumrut { background: linear-gradient(90deg, #059669, #34d399); }
+.medal-bar-fill.elmas { background: linear-gradient(90deg, #0284c7, #22d3ee); }
+.medal-bar-count { font-size: 0.85rem; color: var(--text-secondary); width: 30px; }
+
+/* Recent games */
+.recent-game-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px; border-radius: var(--radius-sm);
+  transition: background var(--transition); cursor: pointer;
+}
+.recent-game-item:hover { background: var(--bg-glass); }
+.recent-game-cover { width: 50px; height: 66px; border-radius: var(--radius-xs); object-fit: cover; background: var(--bg-glass); }
+.recent-game-info { flex: 1; min-width: 0; }
+.recent-game-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-game-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: var(--text-secondary); }
+
+/* ═══════════════════════════════════════════
+   COLLECTION PAGE
+   ═══════════════════════════════════════════ */
+.collection-toolbar {
+  display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
+}
+
+.search-box { flex: 1; min-width: 200px; position: relative; }
+.search-box input {
+  width: 100%; padding: 10px 16px 10px 42px;
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text-primary); font-size: 0.95rem; outline: none; transition: all var(--transition);
+}
+.search-box input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+.search-box input::placeholder { color: var(--text-muted); }
+.search-box .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
+.filter-select {
+  padding: 10px 16px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; outline: none;
+  transition: all var(--transition);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; min-width: 140px;
+}
+.filter-select:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+.filter-select option { background: var(--bg-secondary); color: var(--text-primary); }
+
+.collection-count { color: var(--text-secondary); font-size: 0.9rem; padding: 10px 0; }
+
+/* ═══════════════════════════════════════════
+   GAME CARDS GRID
+   ═══════════════════════════════════════════ */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-focus);
+}
+
+.game-card-cover { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: var(--bg-glass); }
+.game-card-cover-placeholder {
+  width: 100%; aspect-ratio: 3/4;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-glass); font-size: 3rem; color: var(--text-muted);
+}
+.game-card-info { padding: 14px; }
+.game-card-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+.game-card-meta { display: flex; align-items: center; justify-content: space-between; }
+
+/* Medal badges */
+.medal-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+.medal-badge.kirik { background: rgba(107,114,128,0.2); color: #9ca3af; }
+.medal-badge.bronz { background: rgba(205,127,50,0.2); color: #cd7f32; }
+.medal-badge.gumus { background: rgba(192,192,192,0.2); color: #d1d5db; }
+.medal-badge.altin { background: rgba(255,215,0,0.2); color: #fbbf24; }
+.medal-badge.zumrut { background: rgba(80,200,120,0.2); color: #34d399; }
+.medal-badge.elmas { background: rgba(0,212,255,0.2); color: #22d3ee; }
+
+/* Medal glow animations */
+.medal-badge.elmas { animation: glowElmas 2s ease-in-out infinite alternate; }
+.medal-badge.zumrut { animation: glowZumrut 2s ease-in-out infinite alternate; }
+.medal-badge.altin { animation: glowAltin 2.5s ease-in-out infinite alternate; }
+@keyframes glowElmas { from { box-shadow: 0 0 4px rgba(0,212,255,0.2); } to { box-shadow: 0 0 12px rgba(0,212,255,0.4); } }
+@keyframes glowZumrut { from { box-shadow: 0 0 4px rgba(80,200,120,0.2); } to { box-shadow: 0 0 12px rgba(80,200,120,0.4); } }
+@keyframes glowAltin { from { box-shadow: 0 0 4px rgba(255,215,0,0.15); } to { box-shadow: 0 0 10px rgba(255,215,0,0.35); } }
+
+/* Status badges */
+.status-badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.status-badge.oynuyor { background: rgba(139,92,246,0.15); color: var(--status-oynuyor); }
+.status-badge.tamamlandi { background: rgba(16,185,129,0.15); color: var(--status-tamamlandi); }
+.status-badge.backlog { background: rgba(245,158,11,0.15); color: var(--status-backlog); }
+.status-badge.birakildi { background: rgba(239,68,68,0.15); color: var(--status-birakildi); }
+.status-badge.beklemede { background: rgba(99,102,241,0.15); color: var(--status-beklemede); }
+
+/* ═══════════════════════════════════════════
+   ADD GAME PAGE
+   ═══════════════════════════════════════════ */
+.add-game-page h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+.api-search-section {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+}
+.api-search-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+.api-search-box { position: relative; margin-bottom: 8px; }
+.api-search-box input {
+  width: 100%; padding: 14px 20px 14px 48px;
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text-primary); font-size: 1rem; outline: none; transition: all var(--transition);
+}
+.api-search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+.api-search-box input::placeholder { color: var(--text-muted); }
+.api-search-box .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--text-muted); pointer-events: none; }
+
+.api-search-hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+
+.search-results { max-height: 360px; overflow-y: auto; border-radius: var(--radius-sm); }
+.search-result-item {
+  display: flex; align-items: center; gap: 14px; padding: 12px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: background var(--transition); border: 1px solid transparent;
+}
+.search-result-item:hover { background: var(--bg-glass); border-color: var(--border); }
+.search-result-cover { width: 120px; height: 56px; border-radius: var(--radius-xs); object-fit: cover; background: var(--bg-glass); flex-shrink: 0; }
+.search-result-info { flex: 1; min-width: 0; }
+.search-result-name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-result-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+.search-loading { text-align: center; padding: 24px; color: var(--text-secondary); }
+
+.spinner {
+  display: inline-block; width: 24px; height: 24px;
+  border: 3px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Game Form */
+.game-form {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; display: none;
+}
+.game-form.active { display: block; animation: fadeIn 0.3s ease; }
+.game-form h3 { font-size: 1rem; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+.form-preview { display: flex; gap: 20px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.form-preview-cover { width: 120px; height: 160px; border-radius: var(--radius-sm); object-fit: cover; background: var(--bg-glass); flex-shrink: 0; }
+.form-preview-info { flex: 1; }
+.form-preview-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+.form-preview-meta { color: var(--text-secondary); font-size: 0.9rem; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 10px 14px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); color: var(--text-primary); font-size: 0.95rem;
+  outline: none; transition: all var(--transition);
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+.form-group textarea { resize: vertical; min-height: 100px; }
+.form-group select {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
+}
+.form-group select option { background: var(--bg-secondary); }
+
+/* Medal Selector */
+.medal-selector { display: flex; gap: 6px; flex-wrap: wrap; }
+.medal-option {
+  padding: 8px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-glass); color: var(--text-secondary);
+  font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all var(--transition);
+  display: flex; align-items: center; gap: 4px;
+}
+.medal-option:hover { border-color: var(--text-muted); }
+.medal-option.selected { border-width: 2px; }
+.medal-option.selected.kirik { border-color: var(--medal-kirik); background: rgba(107,114,128,0.15); color: #9ca3af; }
+.medal-option.selected.bronz { border-color: var(--medal-bronz); background: rgba(205,127,50,0.15); color: var(--medal-bronz); }
+.medal-option.selected.gumus { border-color: var(--medal-gumus); background: rgba(192,192,192,0.15); color: #d1d5db; }
+.medal-option.selected.altin { border-color: var(--medal-altin); background: rgba(255,215,0,0.15); color: #fbbf24; }
+.medal-option.selected.zumrut { border-color: var(--medal-zumrut); background: rgba(80,200,120,0.15); color: #34d399; }
+.medal-option.selected.elmas { border-color: var(--medal-elmas); background: rgba(0,212,255,0.15); color: #22d3ee; }
+
+.form-actions { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
+
+.btn {
+  padding: 10px 24px; border: none; border-radius: var(--radius-xs);
+  font-size: 0.95rem; font-weight: 600; transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+.btn-secondary { background: var(--bg-glass); color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-secondary:hover { color: var(--text-primary); border-color: var(--text-muted); }
+.btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+.btn-danger:hover { background: var(--danger); color: white; }
+
+/* ═══════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+
+.modal {
+  background: var(--bg-modal); border: 1px solid var(--border);
+  border-radius: var(--radius); width: 100%; max-width: 600px;
+  max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 1.1rem; font-weight: 600; }
+.modal-close {
+  width: 32px; height: 32px; border: none; background: var(--bg-glass);
+  color: var(--text-secondary); border-radius: var(--radius-xs); font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center; transition: all var(--transition);
+}
+.modal-close:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+
+/* Settings */
+.settings-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.settings-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.settings-section h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.settings-section p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 80px 24px; color: var(--text-secondary); }
+.empty-state-icon { font-size: 4rem; margin-bottom: 16px; opacity: 0.5; }
+.empty-state h3 { font-size: 1.2rem; margin-bottom: 8px; color: var(--text-primary); }
+.empty-state p { font-size: 0.95rem; max-width: 400px; margin: 0 auto 24px; }
+
+/* Toast */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 14px 20px; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem;
+  box-shadow: var(--shadow); backdrop-filter: blur(10px);
+  animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.success { border-left: 3px solid var(--status-tamamlandi); }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.info { border-left: 3px solid var(--accent); }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(10px); } }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .navbar { padding: 0 12px; }
+  .nav-brand { font-size: 1rem; }
+  .nav-brand span { display: none; }
+  .nav-tab { padding: 6px 12px; font-size: 0.8rem; }
+  .main { padding: 76px 12px 24px; }
+  .dashboard-sections { grid-template-columns: 1fr; }
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-preview { flex-direction: column; align-items: center; text-align: center; }
+  .modal { max-width: 100%; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .nav-tabs { gap: 0; }
+  .nav-tab span { display: none; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .medal-selector { flex-direction: column; }
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAVIGATION ═══════ -->
+<nav class="navbar">
+  <div class="nav-brand"><span>🎮</span> GameVault</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-page="dashboard">📊 <span>Dashboard</span></button>
+    <button class="nav-tab" data-page="collection">🎯 <span>Koleksiyon</span></button>
+    <button class="nav-tab" data-page="add-game">➕ <span>Oyun Ekle</span></button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" id="settingsBtn" title="Ayarlar">⚙️</button>
+    <button class="btn-icon" id="themeToggle" title="Tema Değiştir">🌙</button>
+  </div>
+</nav>
+
+<!-- ═══════ MAIN CONTENT ═══════ -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="dashboard-header">
+      <h1>Hoş Geldin! 👋</h1>
+      <p>Oyun koleksiyonunun özeti</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">🎮</div><div class="stat-value" id="statTotal">0</div><div class="stat-label">Toplam Oyun</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="statCompleted">0</div><div class="stat-label">Tamamlandı</div></div>
+      <div class="stat-card"><div class="stat-icon">▶️</div><div class="stat-value" id="statPlaying">0</div><div class="stat-label">Oynuyor</div></div>
+      <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value" id="statHours">0</div><div class="stat-label">Toplam Saat</div></div>
+    </div>
+    <div class="dashboard-sections">
+      <div class="dashboard-section">
+        <h3>🏅 Madalya Dağılımı</h3>
+        <div id="medalChart"></div>
+      </div>
+      <div class="dashboard-section">
+        <h3>🕐 Son Eklenenler</h3>
+        <div id="recentGames"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLECTION -->
+  <div class="page" id="page-collection">
+    <div class="collection-toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="collectionSearch" placeholder="Oyun ara...">
+      </div>
+      <select class="filter-select" id="filterMedal">
+        <option value="">Tüm Madalyalar</option>
+        <option value="elmas">💎 Elmas</option>
+        <option value="zumrut">💚 Zümrüt</option>
+        <option value="altin">🥇 Altın</option>
+        <option value="gumus">🥈 Gümüş</option>
+        <option value="bronz">🥉 Bronz</option>
+        <option value="kirik">💔 Kırık</option>
+      </select>
+      <select class="filter-select" id="filterStatus">
+        <option value="">Tüm Durumlar</option>
+        <option value="oynuyor">▶️ Oynuyor</option>
+        <option value="tamamlandi">✅ Tamamlandı</option>
+        <option value="backlog">📋 Backlog</option>
+        <option value="birakildi">❌ Bırakıldı</option>
+        <option value="beklemede">⏸️ Beklemede</option>
+      </select>
+      <select class="filter-select" id="sortSelect">
+        <option value="addedDate-desc">Yeni Eklenen</option>
+        <option value="addedDate-asc">Eski Eklenen</option>
+        <option value="name-asc">İsim (A-Z)</option>
+        <option value="name-desc">İsim (Z-A)</option>
+        <option value="medal-desc">Madalya (Yüksek)</option>
+        <option value="medal-asc">Madalya (Düşük)</option>
+        <option value="playTime-desc">Süre (Çok)</option>
+        <option value="playTime-asc">Süre (Az)</option>
+      </select>
+    </div>
+    <div class="collection-count" id="collectionCount"></div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div>
+
+  <!-- ADD GAME -->
+  <div class="page" id="page-add-game">
+    <h2>➕ Oyun Ekle</h2>
+
+    <div class="api-search-section">
+      <h3>🔍 Steam'den Oyun Ara</h3>
+      <div class="api-search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="apiSearchInput" placeholder="Oyun adı yaz... (ör: The Witcher 3)">
+      </div>
+      <div class="api-search-hint">En az 2 karakter yaz, sonuçlar otomatik gelecek — API key gerekmez! 🎉</div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="game-form" id="gameForm">
+      <h3>📝 Oyun Bilgileri</h3>
+      <div class="form-preview" id="formPreview">
+        <img class="form-preview-cover" id="formCover" src="" alt="">
+        <div class="form-preview-info">
+          <div class="form-preview-name" id="formName">-</div>
+          <div class="form-preview-meta" id="formMeta"></div>
+        </div>
+      </div>
+      <input type="hidden" id="formGameId">
+      <input type="hidden" id="formCoverUrl">
+      <input type="hidden" id="formGameName">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>🏅 Madalya</label>
+          <div class="medal-selector" id="medalSelector">
+            <button type="button" class="medal-option kirik" data-medal="kirik">💔 Kırık</button>
+            <button type="button" class="medal-option bronz" data-medal="bronz">🥉 Bronz</button>
+            <button type="button" class="medal-option gumus" data-medal="gumus">🥈 Gümüş</button>
+            <button type="button" class="medal-option altin" data-medal="altin">🥇 Altın</button>
+            <button type="button" class="medal-option zumrut" data-medal="zumrut">💚 Zümrüt</button>
+            <button type="button" class="medal-option elmas" data-medal="elmas">💎 Elmas</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>📋 Durum</label>
+          <select id="formStatus">
+            <option value="backlog">📋 Backlog</option>
+            <option value="oynuyor">▶️ Oynuyor</option>
+            <option value="tamamlandi">✅ Tamamlandı</option>
+            <option value="birakildi">❌ Bırakıldı</option>
+            <option value="beklemede">⏸️ Beklemede</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>📅 Bitiş Tarihi</label>
+          <input type="date" id="formFinishDate">
+        </div>
+        <div class="form-group">
+          <label>⏱️ Oynama Süresi (saat)</label>
+          <input type="number" id="formPlayTime" placeholder="0" min="0" step="0.5">
+        </div>
+        <div class="form-group full">
+          <label>💬 Görüş / İnceleme</label>
+          <textarea id="formReview" placeholder="Bu oyun hakkında düşüncelerin..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-secondary" id="formCancel">İptal</button>
+        <button class="btn btn-primary" id="formSave">💾 Kaydet</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:16px;">
+      <button class="btn btn-secondary" id="manualAddBtn">📝 Manuel Ekle (arama olmadan)</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════ GAME DETAIL MODAL ═══════ -->
+<div class="modal-overlay" id="gameDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🎮 Oyun Detayı</h3>
+      <button class="modal-close" onclick="closeModal('gameDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="gameDetailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="deleteGameBtn">🗑️ Sil</button>
+      <button class="btn btn-secondary" id="editGameBtn">✏️ Düzenle</button>
+      <button class="btn btn-primary" onclick="closeModal('gameDetailModal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS MODAL ═══════ -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>⚙️ Ayarlar</h3>
+      <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-section">
+        <h4>💾 Veri Yedekleme</h4>
+        <p>Koleksiyonunu JSON dosyası olarak indir veya geri yükle.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="exportBtn">📤 Dışa Aktar</button>
+          <button class="btn btn-secondary" id="importBtn">📥 İçe Aktar</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;">
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>🗑️ Tehlikeli Bölge</h4>
+        <p>Tüm verileri silmek geri alınamaz. Önce dışa aktarmayı unutma!</p>
+        <button class="btn btn-danger" id="clearAllBtn">Tüm Verileri Sil</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('settingsModal')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DELETE CONFIRM MODAL ═══════ -->
+<div class="modal-overlay" id="deleteConfirmModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h3>🗑️ Silme Onayı</h3>
+      <button class="modal-close" onclick="closeModal('deleteConfirmModal')">✕</button>
+    </div>
+    <div class="modal-body"><p id="deleteConfirmText">Bu oyunu silmek istediğinden emin misin?</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">İptal</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Sil</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════ -->
+<script>
+// ─── Constants ───
+const MEDALS = {
+  kirik:  { label: 'Kırık',  icon: '💔', order: 0 },
+  bronz:  { label: 'Bronz',  icon: '🥉', order: 1 },
+  gumus:  { label: 'Gümüş',  icon: '🥈', order: 2 },
+  altin:  { label: 'Altın',  icon: '🥇', order: 3 },
+  zumrut: { label: 'Zümrüt', icon: '💚', order: 4 },
+  elmas:  { label: 'Elmas',  icon: '💎', order: 5 },
+};
+
+const STATUSES = {
+  oynuyor:    { label: 'Oynuyor',    icon: '▶️' },
+  tamamlandi: { label: 'Tamamlandı', icon: '✅' },
+  backlog:    { label: 'Backlog',    icon: '📋' },
+  birakildi:  { label: 'Bırakıldı', icon: '❌' },
+  beklemede:  { label: 'Beklemede',  icon: '⏸️' },
+};
+
+// Steam CDN cover URLs
+function steamCover(appId)  { return `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900_2x.jpg`; }
+function steamHeader(appId) { return `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`; }
+
+// ─── Data Store ───
+class GameVault {
+  constructor() { this.data = this.load(); }
+
+  load() {
+    try {
+      const raw = localStorage.getItem('gamevault');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return { games: [], theme: 'dark' };
+  }
+
+  save() { localStorage.setItem('gamevault', JSON.stringify(this.data)); }
+  get games() { return this.data.games; }
+
+  addGame(game) {
+    game.id = crypto.randomUUID();
+    game.addedDate = new Date().toISOString();
+    this.data.games.unshift(game);
+    this.save();
+    return game;
+  }
+
+  updateGame(id, updates) {
+    const idx = this.data.games.findIndex(g => g.id === id);
+    if (idx !== -1) { this.data.games[idx] = { ...this.data.games[idx], ...updates }; this.save(); return this.data.games[idx]; }
+    return null;
+  }
+
+  deleteGame(id) { this.data.games = this.data.games.filter(g => g.id !== id); this.save(); }
+  getGame(id) { return this.data.games.find(g => g.id === id); }
+
+  get theme() { return this.data.theme || 'dark'; }
+  set theme(t) { this.data.theme = t; this.save(); }
+
+  exportData() {
+    const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `gamevault_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click(); URL.revokeObjectURL(url);
+  }
+
+  importData(jsonStr) {
+    try {
+      const imported = JSON.parse(jsonStr);
+      if (imported.games && Array.isArray(imported.games)) { this.data = imported; this.save(); return true; }
+    } catch(e) {}
+    return false;
+  }
+
+  clearAll() { this.data = { games: [], theme: this.data.theme }; this.save(); }
+}
+
+const vault = new GameVault();
+
+// ─── Theme ───
+function initTheme() {
+  document.documentElement.setAttribute('data-theme', vault.theme);
+  document.getElementById('themeToggle').textContent = vault.theme === 'dark' ? '🌙' : '☀️';
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '🌙' : '☀️';
+  vault.theme = next;
+}
+
+// ─── Navigation ───
+function navigateTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  document.querySelector(`.nav-tab[data-page="${pageId}"]`).classList.add('active');
+  if (pageId === 'dashboard') renderDashboard();
+  if (pageId === 'collection') renderCollection();
+}
+
+// ─── Toast ───
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `${{ success:'✅', error:'❌', info:'ℹ️' }[type]||''} ${message}`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ─── Modal ───
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+});
+
+// ─── Dashboard ───
+function renderDashboard() {
+  const games = vault.games;
+  document.getElementById('statTotal').textContent = games.length;
+  document.getElementById('statCompleted').textContent = games.filter(g => g.status === 'tamamlandi').length;
+  document.getElementById('statPlaying').textContent = games.filter(g => g.status === 'oynuyor').length;
+  document.getElementById('statHours').textContent = Math.round(games.reduce((s, g) => s + (parseFloat(g.playTime) || 0), 0));
+
+  // Medal chart
+  const mc = {}; Object.keys(MEDALS).forEach(m => mc[m] = 0);
+  games.forEach(g => { if (g.medal && mc[g.medal] !== undefined) mc[g.medal]++; });
+  const mx = Math.max(...Object.values(mc), 1);
+
+  document.getElementById('medalChart').innerHTML = Object.entries(MEDALS).reverse().map(([key, medal]) => {
+    const c = mc[key], pct = mx > 0 ? (c / mx * 100) : 0;
+    return `<div class="medal-bar">
+      <div class="medal-bar-label">${medal.icon} ${medal.label}</div>
+      <div class="medal-bar-track"><div class="medal-bar-fill ${key}" style="width:${c > 0 ? Math.max(pct,8) : 0}%">${c > 0 ? c : ''}</div></div>
+      <div class="medal-bar-count">${c}</div></div>`;
+  }).join('') || '<p style="color:var(--text-muted)">Henüz oyun yok</p>';
+
+  // Recent games
+  const recent = games.slice(0, 5);
+  document.getElementById('recentGames').innerHTML = recent.length === 0
+    ? '<p style="color:var(--text-muted);text-align:center;padding:24px;">Henüz oyun eklenmedi</p>'
+    : recent.map(game => {
+      const medal = MEDALS[game.medal], status = STATUSES[game.status];
+      return `<div class="recent-game-item" onclick="showGameDetail('${game.id}')">
+        ${game.coverUrl ? `<img class="recent-game-cover" src="${game.coverUrl}" alt="${escapeHtml(game.name)}" loading="lazy" onerror="this.style.display='none'">` : '<div class="recent-game-cover" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🎮</div>'}
+        <div class="recent-game-info">
+          <div class="recent-game-name">${escapeHtml(game.name)}</div>
+          <div class="recent-game-meta">
+            <span class="medal-badge ${game.medal}">${medal ? medal.icon+' '+medal.label : ''}</span>
+            <span class="status-badge ${game.status}">${status ? status.label : ''}</span>
+          </div></div></div>`;
+    }).join('');
+}
+
+// ─── Collection ───
+function renderCollection() {
+  let games = [...vault.games];
+  const search = document.getElementById('collectionSearch').value.toLowerCase().trim();
+  const mf = document.getElementById('filterMedal').value;
+  const sf = document.getElementById('filterStatus').value;
+  const sortVal = document.getElementById('sortSelect').value;
+
+  if (search) games = games.filter(g => g.name.toLowerCase().includes(search));
+  if (mf) games = games.filter(g => g.medal === mf);
+  if (sf) games = games.filter(g => g.status === sf);
+
+  const [sortKey, sortDir] = sortVal.split('-');
+  games.sort((a, b) => {
+    if (sortKey === 'name') { const va = (a.name||'').toLowerCase(), vb = (b.name||'').toLowerCase(); return sortDir === 'asc' ? va.localeCompare(vb,'tr') : vb.localeCompare(va,'tr'); }
+    let va, vb;
+    if (sortKey === 'medal') { va = MEDALS[a.medal]?.order ?? -1; vb = MEDALS[b.medal]?.order ?? -1; }
+    else if (sortKey === 'playTime') { va = parseFloat(a.playTime)||0; vb = parseFloat(b.playTime)||0; }
+    else { va = a.addedDate||''; vb = b.addedDate||''; return sortDir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va); }
+    return sortDir === 'asc' ? va - vb : vb - va;
+  });
+
+  document.getElementById('collectionCount').textContent = `${games.length} oyun gösteriliyor`;
+
+  const grid = document.getElementById('gamesGrid');
+  if (games.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <div class="empty-state-icon">🎮</div>
+      <h3>${search||mf||sf ? 'Sonuç bulunamadı' : 'Koleksiyon boş'}</h3>
+      <p>${search||mf||sf ? 'Filtrelerini değiştirmeyi dene' : 'Oyun Ekle sekmesinden koleksiyonuna oyun ekle!'}</p>
+      ${!search&&!mf&&!sf ? '<button class="btn btn-primary" onclick="navigateTo(\'add-game\')">➕ Oyun Ekle</button>' : ''}</div>`;
+    return;
+  }
+
+  grid.innerHTML = games.map(game => {
+    const medal = MEDALS[game.medal], status = STATUSES[game.status];
+    return `<div class="game-card" onclick="showGameDetail('${game.id}')">
+      ${game.coverUrl ? `<img class="game-card-cover" src="${game.coverUrl}" alt="${escapeHtml(game.name)}" loading="lazy" onerror="this.parentElement.querySelector('.game-card-cover')?.remove(); this.outerHTML='<div class=\\'game-card-cover-placeholder\\'>🎮</div>'">` : '<div class="game-card-cover-placeholder">🎮</div>'}
+      <div class="game-card-info">
+        <div class="game-card-name" title="${escapeHtml(game.name)}">${escapeHtml(game.name)}</div>
+        <div class="game-card-meta">
+          <span class="medal-badge ${game.medal}">${medal ? medal.icon+' '+medal.label : '—'}</span>
+          <span class="status-badge ${game.status}">${status ? status.label : ''}</span>
+        </div></div></div>`;
+  }).join('');
+}
+
+['collectionSearch','filterMedal','filterStatus','sortSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderCollection);
+  document.getElementById(id).addEventListener('change', renderCollection);
+});
+
+// ─── Steam Store Search (via local proxy — NO API KEY NEEDED) ───
+let searchTimeout = null;
+
+document.getElementById('apiSearchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  const query = e.target.value.trim();
+  if (query.length < 2) { document.getElementById('searchResults').innerHTML = ''; return; }
+  document.getElementById('searchResults').innerHTML = '<div class="search-loading"><div class="spinner"></div><br>Steam\'de aranıyor...</div>';
+  searchTimeout = setTimeout(() => searchGames(query), 400);
+});
+
+async function searchGames(query) {
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+    if (!res.ok) throw new Error('Server error');
+    const data = await res.json();
+
+    if (!data.items || data.items.length === 0) {
+      document.getElementById('searchResults').innerHTML = '<div class="search-loading">Sonuç bulunamadı 😔</div>';
+      return;
+    }
+
+    document.getElementById('searchResults').innerHTML = data.items.map(game => {
+      const headerImg = steamHeader(game.id);
+      const coverImg = steamCover(game.id);
+      const price = game.price ? (game.price.final === 0 ? 'Ücretsiz' : game.price.currency + ' ' + (game.price.final / 100).toFixed(2)) : '';
+      const meta = [game.metascore ? `Metacritic: ${game.metascore}` : '', price].filter(Boolean).join(' • ');
+
+    return `<div class="search-result-item" data-name="${escapeHtml(game.name)}" data-cover="${coverImg}" data-header="${headerImg}" data-appid="${game.id}" onclick="selectSteamGame(this)">
+      <img class="search-result-cover" src="${headerImg}" alt="" loading="lazy" onerror="this.style.display='none'">
+      <div class="search-result-info">
+        <div class="search-result-name">${escapeHtml(game.name)}</div>
+        <div class="search-result-meta">${meta || 'Steam'}</div>
+      </div></div>`;
+  }).join('');
+
+  } catch(err) {
+    document.getElementById('searchResults').innerHTML =
+      '<div class="search-loading" style="color:var(--danger)">❌ Bağlantı hatası. GameVault.bat ile açtığından emin ol!</div>';
+  }
+}
+function selectSteamGame(el) {
+  const name = el.dataset.name;
+  const coverUrl = el.dataset.cover;
+  const headerUrl = el.dataset.header;
+
+  // Use library cover (portrait) for cards, fall back to header
+  openGameForm({ name, coverUrl, headerUrl, meta: 'Steam' });
+}
+
+// ─── Manual Add ───
+document.getElementById('manualAddBtn').addEventListener('click', () => {
+  const name = prompt('Oyun adı:');
+  if (!name) return;
+  const coverUrl = prompt('Kapak görseli URL (boş bırakabilirsin):', '') || '';
+  openGameForm({ name, coverUrl, headerUrl: '', meta: '' });
+});
+
+// ─── Game Form ───
+let editingGameId = null;
+let selectedMedal = '';
+
+function openGameForm(info) {
+  editingGameId = info.editId || null;
+  selectedMedal = info.medal || '';
+
+  document.getElementById('formGameName').value = info.name;
+  document.getElementById('formCoverUrl').value = info.coverUrl || info.headerUrl || '';
+  document.getElementById('formName').textContent = info.name;
+  document.getElementById('formMeta').textContent = info.meta || '';
+
+  const coverImg = document.getElementById('formCover');
+  const coverSrc = info.coverUrl || info.headerUrl || '';
+  if (coverSrc) {
+    coverImg.src = coverSrc;
+    coverImg.style.display = 'block';
+    // If the library cover (portrait) fails to load, try header
+    if (info.headerUrl && info.coverUrl) {
+      coverImg.onerror = () => {
+        coverImg.onerror = null;
+        coverImg.src = info.headerUrl;
+        document.getElementById('formCoverUrl').value = info.headerUrl;
+      };
+    }
+  } else {
+    coverImg.style.display = 'none';
+  }
+
+  document.getElementById('formStatus').value = info.status || 'backlog';
+  document.getElementById('formFinishDate').value = info.finishDate || '';
+  document.getElementById('formPlayTime').value = info.playTime || '';
+  document.getElementById('formReview').value = info.review || '';
+
+  document.querySelectorAll('.medal-option').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.medal === selectedMedal);
+  });
+
+  document.getElementById('gameForm').classList.add('active');
+  document.getElementById('gameForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+document.querySelectorAll('.medal-option').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.medal-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedMedal = btn.dataset.medal;
+  });
+});
+
+document.getElementById('formSave').addEventListener('click', () => {
+  const name = document.getElementById('formGameName').value.trim();
+  if (!name) { showToast('Oyun adı gerekli!', 'error'); return; }
+  if (!selectedMedal) { showToast('Bir madalya seç!', 'error'); return; }
+
+  const gameData = {
+    name,
+    coverUrl: document.getElementById('formCoverUrl').value,
+    medal: selectedMedal,
+    status: document.getElementById('formStatus').value,
+    finishDate: document.getElementById('formFinishDate').value,
+    playTime: document.getElementById('formPlayTime').value,
+    review: document.getElementById('formReview').value,
+  };
+
+  if (editingGameId) {
+    vault.updateGame(editingGameId, gameData);
+    showToast(`${name} güncellendi!`);
+    closeModal('gameDetailModal');
+  } else {
+    vault.addGame(gameData);
+    showToast(`${name} eklendi! 🎮`);
+  }
+  resetForm();
+  renderDashboard();
+  renderCollection();
+});
+
+document.getElementById('formCancel').addEventListener('click', resetForm);
+
+function resetForm() {
+  editingGameId = null; selectedMedal = '';
+  document.getElementById('gameForm').classList.remove('active');
+  document.querySelectorAll('.medal-option').forEach(b => b.classList.remove('selected'));
+  document.getElementById('formReview').value = '';
+  document.getElementById('formPlayTime').value = '';
+  document.getElementById('formFinishDate').value = '';
+  document.getElementById('formStatus').value = 'backlog';
+  document.getElementById('apiSearchInput').value = '';
+  document.getElementById('searchResults').innerHTML = '';
+}
+
+// ─── Game Detail Modal ───
+let currentDetailGameId = null;
+
+function showGameDetail(id) {
+  const game = vault.getGame(id);
+  if (!game) return;
+  currentDetailGameId = id;
+  const medal = MEDALS[game.medal], status = STATUSES[game.status];
+
+  document.getElementById('gameDetailBody').innerHTML = `
+    <div style="display:flex;gap:20px;margin-bottom:20px;">
+      ${game.coverUrl
+        ? `<img src="${game.coverUrl}" alt="" style="width:140px;height:187px;border-radius:var(--radius-sm);object-fit:cover;" onerror="this.style.display='none'">`
+        : '<div style="width:140px;height:187px;border-radius:var(--radius-sm);background:var(--bg-glass);display:flex;align-items:center;justify-content:center;font-size:3rem;">🎮</div>'}
+      <div style="flex:1;">
+        <h2 style="font-size:1.4rem;margin-bottom:12px;">${escapeHtml(game.name)}</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="medal-badge ${game.medal}">${medal ? medal.icon+' '+medal.label : '—'}</span>
+          <span class="status-badge ${game.status}">${status ? status.icon+' '+status.label : ''}</span>
+        </div>
+        ${game.playTime ? `<div style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:4px;">⏱️ ${game.playTime} saat</div>` : ''}
+        ${game.finishDate ? `<div style="color:var(--text-secondary);font-size:0.9rem;">📅 ${formatDate(game.finishDate)}</div>` : ''}
+      </div></div>
+    ${game.review ? `<div style="background:var(--bg-glass);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+      <div style="font-weight:600;margin-bottom:8px;font-size:0.9rem;color:var(--text-secondary);">💬 Görüş</div>
+      <div style="white-space:pre-wrap;line-height:1.6;">${escapeHtml(game.review)}</div></div>` : ''}
+    <div style="margin-top:12px;font-size:0.8rem;color:var(--text-muted);">Eklenme: ${formatDate(game.addedDate)}</div>`;
+  openModal('gameDetailModal');
+}
+
+document.getElementById('editGameBtn').addEventListener('click', () => {
+  const game = vault.getGame(currentDetailGameId);
+  if (!game) return;
+  closeModal('gameDetailModal');
+  navigateTo('add-game');
+  setTimeout(() => openGameForm({
+    editId: game.id, name: game.name, coverUrl: game.coverUrl, headerUrl: '',
+    meta: '', medal: game.medal, status: game.status, finishDate: game.finishDate,
+    playTime: game.playTime, review: game.review,
+  }), 100);
+});
+
+document.getElementById('deleteGameBtn').addEventListener('click', () => {
+  const game = vault.getGame(currentDetailGameId);
+  if (!game) return;
+  document.getElementById('deleteConfirmText').textContent = `"${game.name}" oyununu silmek istediğinden emin misin?`;
+  pendingDeleteAction = () => {
+    vault.deleteGame(currentDetailGameId);
+    showToast(`${game.name} silindi!`);
+    closeModal('deleteConfirmModal');
+    closeModal('gameDetailModal');
+    renderDashboard(); renderCollection();
+  };
+  openModal('deleteConfirmModal');
+});
+
+let pendingDeleteAction = null;
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+  if (pendingDeleteAction) { pendingDeleteAction(); pendingDeleteAction = null; }
+});
+
+// ─── Settings ───
+document.getElementById('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  vault.exportData(); showToast('Veri dışa aktarıldı! 📤');
+});
+
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    if (vault.importData(ev.target.result)) { showToast('Veri başarıyla içe aktarıldı! 📥'); renderDashboard(); renderCollection(); }
+    else showToast('Geçersiz dosya formatı!', 'error');
+  };
+  reader.readAsText(file); e.target.value = '';
+});
+
+document.getElementById('clearAllBtn').addEventListener('click', () => {
+  document.getElementById('deleteConfirmText').textContent = 'TÜM oyun verilerini silmek istediğinden emin misin? Bu işlem geri alınamaz!';
+  pendingDeleteAction = () => {
+    vault.clearAll(); showToast('Tüm veriler silindi!');
+    closeModal('deleteConfirmModal'); closeModal('settingsModal');
+    renderDashboard(); renderCollection();
+  };
+  openModal('deleteConfirmModal');
+});
+
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => navigateTo(tab.dataset.page));
+});
+
+// ─── Helpers ───
+function escapeHtml(str) { if (!str) return ''; const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+function formatDate(ds) { if (!ds) return ''; try { return new Date(ds).toLocaleDateString('tr-TR',{year:'numeric',month:'long',day:'numeric'}); } catch(e) { return ds; } }
+
+// ─── Init ───
+initTheme();
+renderDashboard();
+</script>
+</body>
+</html>
