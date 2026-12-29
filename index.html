@@ -23,6 +23,7 @@
   --medal-altin: #ffd700;
   --medal-zumrut: #50c878;
   --medal-elmas: #00d4ff;
+  --medal-banagore: #e84393;
 
   --status-oynuyor: #8b5cf6;
   --status-tamamlandi: #10b981;
@@ -267,6 +268,7 @@ input, textarea, select { font-family: var(--font); }
 .medal-bar-fill.altin { background: linear-gradient(90deg, #b45309, #fbbf24); color: #374151; }
 .medal-bar-fill.zumrut { background: linear-gradient(90deg, #059669, #34d399); }
 .medal-bar-fill.elmas { background: linear-gradient(90deg, #0284c7, #22d3ee); }
+.medal-bar-fill.banagore { background: linear-gradient(90deg, #c2185b, #e84393); }
 .medal-bar-count { font-size: 0.85rem; color: var(--text-secondary); width: 30px; }
 
 /* Recent games */
@@ -354,6 +356,7 @@ input, textarea, select { font-family: var(--font); }
 .medal-badge.altin { background: rgba(255,215,0,0.2); color: #fbbf24; }
 .medal-badge.zumrut { background: rgba(80,200,120,0.2); color: #34d399; }
 .medal-badge.elmas { background: rgba(0,212,255,0.2); color: #22d3ee; }
+.medal-badge.banagore { background: rgba(232,67,147,0.2); color: #e84393; }
 
 /* Medal glow animations */
 .medal-badge.elmas { animation: glowElmas 2s ease-in-out infinite alternate; }
@@ -362,6 +365,8 @@ input, textarea, select { font-family: var(--font); }
 @keyframes glowElmas { from { box-shadow: 0 0 4px rgba(0,212,255,0.2); } to { box-shadow: 0 0 12px rgba(0,212,255,0.4); } }
 @keyframes glowZumrut { from { box-shadow: 0 0 4px rgba(80,200,120,0.2); } to { box-shadow: 0 0 12px rgba(80,200,120,0.4); } }
 @keyframes glowAltin { from { box-shadow: 0 0 4px rgba(255,215,0,0.15); } to { box-shadow: 0 0 10px rgba(255,215,0,0.35); } }
+.medal-badge.banagore { animation: glowBanagore 2s ease-in-out infinite alternate; }
+@keyframes glowBanagore { from { box-shadow: 0 0 4px rgba(232,67,147,0.2); } to { box-shadow: 0 0 12px rgba(232,67,147,0.4); } }
 
 /* Status badges */
 .status-badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
@@ -463,6 +468,7 @@ input, textarea, select { font-family: var(--font); }
 .medal-option.selected.altin { border-color: var(--medal-altin); background: rgba(255,215,0,0.15); color: #fbbf24; }
 .medal-option.selected.zumrut { border-color: var(--medal-zumrut); background: rgba(80,200,120,0.15); color: #34d399; }
 .medal-option.selected.elmas { border-color: var(--medal-elmas); background: rgba(0,212,255,0.15); color: #22d3ee; }
+.medal-option.selected.banagore { border-color: var(--medal-banagore); background: rgba(232,67,147,0.15); color: #e84393; }
 
 .form-actions { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
 
@@ -612,6 +618,7 @@ input, textarea, select { font-family: var(--font); }
       <select class="filter-select" id="filterMedal">
         <option value="">Tüm Madalyalar</option>
         <option value="elmas">💎 Elmas</option>
+        <option value="banagore">💗 Bana Göre</option>
         <option value="zumrut">💚 Zümrüt</option>
         <option value="altin">🥇 Altın</option>
         <option value="gumus">🥈 Gümüş</option>
@@ -636,6 +643,10 @@ input, textarea, select { font-family: var(--font); }
         <option value="playTime-desc">Süre (Çok)</option>
         <option value="playTime-asc">Süre (Az)</option>
       </select>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-glass);font-size:0.9rem;color:var(--text-secondary);transition:all var(--transition);white-space:nowrap;user-select:none;" id="banagoreLabel">
+        <input type="checkbox" id="showBanagore" style="accent-color:#e84393;width:16px;height:16px;cursor:pointer;">
+        💗 Bana Göre
+      </label>
     </div>
     <div class="collection-count" id="collectionCount"></div>
     <div class="games-grid" id="gamesGrid"></div>
@@ -678,6 +689,7 @@ input, textarea, select { font-family: var(--font); }
             <button type="button" class="medal-option altin" data-medal="altin">🥇 Altın</button>
             <button type="button" class="medal-option zumrut" data-medal="zumrut">💚 Zümrüt</button>
             <button type="button" class="medal-option elmas" data-medal="elmas">💎 Elmas</button>
+            <button type="button" class="medal-option banagore" data-medal="banagore">💗 Bana Göre</button>
           </div>
         </div>
         <div class="form-group">
@@ -690,10 +702,7 @@ input, textarea, select { font-family: var(--font); }
             <option value="beklemede">⏸️ Beklemede</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>📅 Bitiş Tarihi</label>
-          <input type="date" id="formFinishDate">
-        </div>
+
         <div class="form-group">
           <label>⏱️ Oynama Süresi (saat)</label>
           <input type="number" id="formPlayTime" placeholder="0" min="0" step="0.5">
@@ -709,8 +718,29 @@ input, textarea, select { font-family: var(--font); }
       </div>
     </div>
 
-    <div style="text-align:center; margin-top:16px;">
-      <button class="btn btn-secondary" id="manualAddBtn">📝 Manuel Ekle (arama olmadan)</button>
+    <div class="api-search-section" style="margin-top:16px;">
+      <h3>🎮 PlayStation / Nintendo / Diğer — Manuel Ekle</h3>
+      <div class="api-search-hint">Steam'de olmayan oyunlar için buradan ekle. Google'dan kapak görselini kolayca bulabilirsin.</div>
+
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>🎯 Oyun Adı</label>
+          <input type="text" id="manualGameName" placeholder="Ör: God of War Ragnarök">
+        </div>
+        <div class="form-group">
+          <label>🖼️ Kapak Görseli URL</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="manualCoverUrl" placeholder="Resim URL'si yapıştır..." style="flex:1;">
+            <button class="btn btn-secondary" id="googleSearchBtn" title="Google'da kapak görselini ara" style="white-space:nowrap;">🔍 Google'da Ara</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="manualPreview" style="display:none; margin-bottom:12px; padding:12px; background:var(--bg-glass); border-radius:var(--radius-sm); border:1px solid var(--border);">
+        <img id="manualPreviewImg" src="" alt="" style="max-height:120px; border-radius:var(--radius-xs); object-fit:cover;">
+      </div>
+
+      <button class="btn btn-primary" id="manualAddBtn">➕ Bu Oyunu Ekle</button>
     </div>
   </div>
 
@@ -784,12 +814,13 @@ input, textarea, select { font-family: var(--font); }
 <script>
 // ─── Constants ───
 const MEDALS = {
-  kirik:  { label: 'Kırık',  icon: '💔', order: 0 },
-  bronz:  { label: 'Bronz',  icon: '🥉', order: 1 },
-  gumus:  { label: 'Gümüş',  icon: '🥈', order: 2 },
-  altin:  { label: 'Altın',  icon: '🥇', order: 3 },
-  zumrut: { label: 'Zümrüt', icon: '💚', order: 4 },
-  elmas:  { label: 'Elmas',  icon: '💎', order: 5 },
+  kirik:    { label: 'Kırık',    icon: '💔', order: 0 },
+  bronz:    { label: 'Bronz',    icon: '🥉', order: 1 },
+  gumus:    { label: 'Gümüş',   icon: '🥈', order: 2 },
+  altin:    { label: 'Altın',    icon: '🥇', order: 3 },
+  zumrut:   { label: 'Zümrüt',  icon: '💚', order: 4 },
+  elmas:    { label: 'Elmas',    icon: '💎', order: 5 },
+  banagore: { label: 'Bana Göre', icon: '💗', order: 6 },
 };
 
 const STATUSES = {
@@ -945,9 +976,13 @@ function renderCollection() {
   const mf = document.getElementById('filterMedal').value;
   const sf = document.getElementById('filterStatus').value;
   const sortVal = document.getElementById('sortSelect').value;
+  const showBanagore = document.getElementById('showBanagore').checked;
 
   if (search) games = games.filter(g => g.name.toLowerCase().includes(search));
+  
   if (mf) games = games.filter(g => g.medal === mf);
+  if (showBanagore) games = games.filter(g => g.medal !== 'banagore');
+
   if (sf) games = games.filter(g => g.status === sf);
 
   const [sortKey, sortDir] = sortVal.split('-');
@@ -985,7 +1020,7 @@ function renderCollection() {
   }).join('');
 }
 
-['collectionSearch','filterMedal','filterStatus','sortSelect'].forEach(id => {
+['collectionSearch','filterMedal','filterStatus','sortSelect','showBanagore'].forEach(id => {
   document.getElementById(id).addEventListener('input', renderCollection);
   document.getElementById(id).addEventListener('change', renderCollection);
 });
@@ -1042,10 +1077,35 @@ function selectSteamGame(el) {
 
 // ─── Manual Add ───
 document.getElementById('manualAddBtn').addEventListener('click', () => {
-  const name = prompt('Oyun adı:');
-  if (!name) return;
-  const coverUrl = prompt('Kapak görseli URL (boş bırakabilirsin):', '') || '';
+  const name = document.getElementById('manualGameName').value.trim();
+  if (!name) { showToast('Oyun adı gir!', 'error'); document.getElementById('manualGameName').focus(); return; }
+  const coverUrl = document.getElementById('manualCoverUrl').value.trim();
   openGameForm({ name, coverUrl, headerUrl: '', meta: '' });
+  // Clear manual fields
+  document.getElementById('manualGameName').value = '';
+  document.getElementById('manualCoverUrl').value = '';
+  document.getElementById('manualPreview').style.display = 'none';
+});
+
+// Google Images search helper
+document.getElementById('googleSearchBtn').addEventListener('click', () => {
+  const name = document.getElementById('manualGameName').value.trim();
+  if (!name) { showToast('Önce oyun adını yaz!', 'error'); document.getElementById('manualGameName').focus(); return; }
+  window.open(`https://www.google.com/search?q=${encodeURIComponent(name + ' game cover art')}&tbm=isch`, '_blank');
+});
+
+// Live image preview when pasting URL
+document.getElementById('manualCoverUrl').addEventListener('input', (e) => {
+  const url = e.target.value.trim();
+  const preview = document.getElementById('manualPreview');
+  const img = document.getElementById('manualPreviewImg');
+  if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+    img.src = url;
+    img.onload = () => { preview.style.display = 'block'; };
+    img.onerror = () => { preview.style.display = 'none'; };
+  } else {
+    preview.style.display = 'none';
+  }
 });
 
 // ─── Game Form ───
@@ -1079,7 +1139,6 @@ function openGameForm(info) {
   }
 
   document.getElementById('formStatus').value = info.status || 'backlog';
-  document.getElementById('formFinishDate').value = info.finishDate || '';
   document.getElementById('formPlayTime').value = info.playTime || '';
   document.getElementById('formReview').value = info.review || '';
 
@@ -1109,7 +1168,6 @@ document.getElementById('formSave').addEventListener('click', () => {
     coverUrl: document.getElementById('formCoverUrl').value,
     medal: selectedMedal,
     status: document.getElementById('formStatus').value,
-    finishDate: document.getElementById('formFinishDate').value,
     playTime: document.getElementById('formPlayTime').value,
     review: document.getElementById('formReview').value,
   };
@@ -1135,7 +1193,6 @@ function resetForm() {
   document.querySelectorAll('.medal-option').forEach(b => b.classList.remove('selected'));
   document.getElementById('formReview').value = '';
   document.getElementById('formPlayTime').value = '';
-  document.getElementById('formFinishDate').value = '';
   document.getElementById('formStatus').value = 'backlog';
   document.getElementById('apiSearchInput').value = '';
   document.getElementById('searchResults').innerHTML = '';
@@ -1162,7 +1219,6 @@ function showGameDetail(id) {
           <span class="status-badge ${game.status}">${status ? status.icon+' '+status.label : ''}</span>
         </div>
         ${game.playTime ? `<div style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:4px;">⏱️ ${game.playTime} saat</div>` : ''}
-        ${game.finishDate ? `<div style="color:var(--text-secondary);font-size:0.9rem;">📅 ${formatDate(game.finishDate)}</div>` : ''}
       </div></div>
     ${game.review ? `<div style="background:var(--bg-glass);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border);">
       <div style="font-weight:600;margin-bottom:8px;font-size:0.9rem;color:var(--text-secondary);">💬 Görüş</div>
@@ -1178,7 +1234,7 @@ document.getElementById('editGameBtn').addEventListener('click', () => {
   navigateTo('add-game');
   setTimeout(() => openGameForm({
     editId: game.id, name: game.name, coverUrl: game.coverUrl, headerUrl: '',
-    meta: '', medal: game.medal, status: game.status, finishDate: game.finishDate,
+    meta: '', medal: game.medal, status: game.status,
     playTime: game.playTime, review: game.review,
   }), 100);
 });
